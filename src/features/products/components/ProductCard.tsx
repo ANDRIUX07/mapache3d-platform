@@ -133,14 +133,11 @@ export function ProductCard({ product }: Props) {
 
       {image ? (
         <ProductImageModal
-          isOpen={showImage}
-          imageUrl={image}
-          productName={
-            product.name ||
-            "Producto Mapache 3D"
-          }
-          onClose={closeImageModal}
-        />
+  isOpen={showImage}
+  images={sortedImages}
+  productName={product.name || "Producto Mapache 3D"}
+  onClose={closeImageModal}
+/>
       ) : null}
     </>
   );
