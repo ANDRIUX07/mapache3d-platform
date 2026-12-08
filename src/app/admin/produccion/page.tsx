@@ -7,20 +7,22 @@ import {
 import { ProductionBoard } from "@/features/admin/production/components/ProductionBoard";
 import { getProductionOrders } from "@/features/admin/production/services/getProductionOrders";
 
+import { getAppProduction } from "@/features/admin/production/services/getAppProduction";
+
 export default async function AdminProductionPage() {
-  const orders = await getProductionOrders();
+  const [orders, appOrders] = await Promise.all([getProductionOrders(), getAppProduction()]);
 
   const confirmed = orders.filter(
     (order) => order.status === "confirmed"
-  ).length;
+  ).length + appOrders.filter(order => order.status === "pending").length;
 
   const inProduction = orders.filter(
     (order) => order.status === "in_production"
-  ).length;
+  ).length + appOrders.filter(order => order.status === "in_production").length;
 
   const printed = orders.filter(
     (order) => order.status === "printed"
-  ).length;
+  ).length + appOrders.filter(order => order.status === "completed").length;
 
   return (
     <section>
@@ -84,7 +86,7 @@ export default async function AdminProductionPage() {
         </div>
       </section>
 
-      <ProductionBoard orders={orders} />
+      <ProductionBoard orders={orders} appOrders={appOrders} />
     </section>
   );
 }
