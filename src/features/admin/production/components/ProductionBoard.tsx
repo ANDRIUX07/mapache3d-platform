@@ -1,3 +1,4 @@
+import { ProductionTrash } from "./ProductionTrash";
 import Link from "next/link";
 import {
   Clock3,
@@ -87,12 +88,12 @@ function ProductionColumn({
           </div>
         ) : (
           orders.map((order) => (
+            <div key={order.id} className="relative">
             <Link
-              key={order.id}
               href={`/admin/pedidos/${order.id}`}
               className="block rounded-2xl border border-white/10 bg-black/20 p-4 transition hover:-translate-y-0.5 hover:border-violet-500/40 hover:bg-violet-500/5"
             >
-              <div className="flex items-start justify-between gap-3">
+              <div className={`flex items-start justify-between gap-3 ${order.status === "printed" ? "" : "pr-12"}`}>
                 <div>
                   <h3 className="font-black text-white">
                     {order.orderNumber}
@@ -184,6 +185,12 @@ function ProductionColumn({
                 </div>
               </div>
             </Link>
+            {(order.status === "confirmed" || order.status === "in_production") && (
+              <div className="absolute right-3 top-3">
+                <ProductionTrash source="web" id={order.id} label={order.orderNumber} status={order.status} />
+              </div>
+            )}
+            </div>
           ))
         )}
       </div>
