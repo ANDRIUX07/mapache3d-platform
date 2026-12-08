@@ -1,5 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
+import { ProductionTrash } from "./ProductionTrash";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 import type { AppProduction } from "../services/getAppProduction";
@@ -42,7 +43,13 @@ export function FabricationCard({ order }: { order: AppProduction }) {
       id={`fabricacion-${order.id}`}
       className="rounded-2xl border border-violet-400/20 bg-black/20 p-4"
     >
-      <h3 className="font-bold">Fabricación · {order.id.slice(0, 8)}</h3>
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="font-bold">Fabricación · {order.id.slice(0, 8)}</h3>
+        {(order.status === "pending" || finishing) && (
+          <ProductionTrash source="app" id={order.id} version={order.version}
+            label={`la fabricación ${order.id.slice(0, 8)}`} disabled={pending} />
+        )}
+      </div>
       <p className="text-sm text-violet-200">
         {order.sale
           ? `Pedido ${order.sale.id.slice(0, 8)} · ${order.sale.customer}`
