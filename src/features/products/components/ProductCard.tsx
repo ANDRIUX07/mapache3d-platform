@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { addProductToFavorites } from "@/features/account/services/favorites.service";
 import { ZoomIn } from "lucide-react";
 
 import { AddToCartButton } from "./AddToCartButton";
@@ -12,6 +13,16 @@ type Props = {
 
 export function ProductCard({ product }: Props) {
   const [showImage, setShowImage] = useState(false);
+
+  const [favoriteMessage, setFavoriteMessage] = useState("");
+  async function saveFavorite() {
+    try {
+      await addProductToFavorites(product.id);
+      setFavoriteMessage("Guardado en Mis favoritos.");
+    } catch (error) {
+      setFavoriteMessage(error instanceof Error ? error.message : "No se pudo guardar.");
+    }
+  }
 
   const sortedImages = [...(product.product_images ?? [])].sort(
     (a, b) =>
@@ -117,6 +128,8 @@ export function ProductCard({ product }: Props) {
 
             <div className="mt-3 grid gap-2">
               <AddToCartButton product={product} />
+              <button type="button" onClick={saveFavorite} className="rounded-xl border border-violet-400/30 p-2 text-xs">Guardar favorito</button>
+              {favoriteMessage && <small role="status">{favoriteMessage}</small>}
 
               <button
                 type="button"

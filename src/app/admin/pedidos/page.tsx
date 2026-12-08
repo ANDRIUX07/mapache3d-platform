@@ -24,7 +24,7 @@ const date = new Intl.DateTimeFormat("es-GT", { dateStyle: "medium", timeZone: "
 async function getAppSales() {
   const supabase = await createSupabaseServerClient();
   return supabase.from("mapache_sales_orders")
-    .select("id, seller_name, customer, created_at, status, payment_status, total")
+    .select("id, production_id, seller_name, customer, created_at, status, payment_status, total")
     .order("created_at", { ascending: false })
     .order("id");
 }
@@ -66,7 +66,7 @@ export default async function AdminOrdersPage() {
             <tbody className="divide-y divide-white/10">
               {sales.data.map((sale) => (
                 <tr key={sale.id}>
-                  <td className="px-4 py-3 font-mono" title={sale.id}>{sale.id.slice(0, 8)}</td>
+                  <td className="px-4 py-3 font-mono" title={sale.id}><a className="underline text-violet-200" href={`/admin/produccion#fabricacion-${sale.production_id}`}>{sale.id.slice(0, 8)}</a></td>
                   <td className="whitespace-nowrap px-4 py-3 text-violet-300">
                     App · {sellerLabel(sale.seller_name)}
                   </td>

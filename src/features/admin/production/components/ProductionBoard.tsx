@@ -10,7 +10,11 @@ import {
 import type { ProductionOrder } from "@/features/admin/production/services/getProductionOrders";
 import { OrderStatusBadge } from "@/features/orders/components/OrderStatusBadge";
 
+import { FabricationCard } from "./FabricationCard";
+import type { AppProduction } from "../services/getAppProduction";
+
 interface ProductionBoardProps {
+  appOrders: AppProduction[];
   orders: ProductionOrder[];
 }
 
@@ -49,8 +53,9 @@ function ProductionColumn({
   title,
   description,
   icon: Icon,
-  orders,
+  orders, appOrders,
 }: {
+  appOrders: AppProduction[];
   title: string;
   description: string;
   icon: typeof Clock3;
@@ -75,7 +80,8 @@ function ProductionColumn({
       </div>
 
       <div className="space-y-4">
-        {!orders.length ? (
+        {appOrders.map(order => <FabricationCard key={order.id} order={order} />)}
+        {!orders.length && !appOrders.length ? (
           <div className="rounded-2xl border border-dashed border-white/10 p-6 text-center text-sm text-white/35">
             No hay pedidos en esta etapa.
           </div>
@@ -107,6 +113,7 @@ function ProductionColumn({
                     className="rounded-xl border border-white/5 bg-white/[0.02] p-3"
                   >
                     <div className="flex items-center justify-between gap-3 text-sm">
+                      {item.productImageUrl && <img src={item.productImageUrl} alt={item.productName} className="size-16 rounded-lg object-contain" loading="lazy" />}
                       <span className="font-medium text-white/70">
                         {item.productName}
                       </span>
@@ -185,7 +192,7 @@ function ProductionColumn({
 }
 
 export function ProductionBoard({
-  orders,
+  orders, appOrders,
 }: ProductionBoardProps) {
   const confirmedOrders = orders.filter(
     (order) => order.status === "confirmed"
@@ -205,21 +212,21 @@ export function ProductionBoard({
         title="Listos para producir"
         description="Pedidos confirmados y preparados para impresión."
         icon={Clock3}
-        orders={confirmedOrders}
+        orders={confirmedOrders} appOrders={appOrders.filter(order => order.status === "pending")}
       />
 
       <ProductionColumn
         title="En producción"
         description="Pedidos actualmente en proceso de impresión."
         icon={Printer}
-        orders={inProductionOrders}
+        orders={inProductionOrders} appOrders={appOrders.filter(order => order.status === "in_production")}
       />
 
       <ProductionColumn
         title="Impresos"
         description="Pedidos terminados y pendientes de entrega."
         icon={PackageCheck}
-        orders={printedOrders}
+        orders={printedOrders} appOrders={appOrders.filter(order => order.status === "completed")}
       />
     </div>
   );
